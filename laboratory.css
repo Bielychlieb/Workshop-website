@@ -1,0 +1,28 @@
+.lab-station{margin:0 0 1.2rem;color:#e6f2fa;background:#07111d;border:1px solid #304658;overflow:hidden;border-radius:8px;min-width:0}
+.lab-station>header{position:static;min-height:0;display:flex;align-items:center;justify-content:space-between;padding:.9rem 1rem;background:#0b1825;border:0;gap:1rem}
+.lab-station h4{color:#f1f8ff;margin:0;font:600 clamp(16px,2vw,23px)/1.2 system-ui;letter-spacing:-.03em;text-transform:none}
+.lab-station header small{font:11px monospace;color:#94c9db}
+.lab-viewport{position:relative;background:radial-gradient(ellipse at 55% 50%,#152d3d 0,#0a1724 50%,#060f1b 92%);overflow:hidden}
+.lab-viewport canvas{width:100%;height:clamp(230px,30vw,390px);display:block;touch-action:pan-y;cursor:grab}
+.lab-ui{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;padding:.6rem .8rem;border-top:1px solid #2b4050}
+.lab-ui :is(button,select){background:#122737;color:#e1f3ff;border:1px solid #466174;border-radius:4px;font:500 13px system-ui;padding:.45rem .65rem;cursor:pointer}
+.lab-note{font:14px/1.5 system-ui!important;color:#b4c9d8!important;padding:.3rem .9rem .8rem;margin:0!important}
+.lab-station a{color:#a7e9e1}.lab-ui label{font:13px system-ui;color:#d3dfea}
+.lab-station :focus-visible{outline:2px solid #8af2ea;outline-offset:2px}
+.lab-mounted.network-map,.lab-mounted.transformer-scene{display:none}
+.lab-station+.gallery{perspective:1100px}
+@media(prefers-reduced-motion:no-preference){
+body:not(.still) .gallery figure:not([hidden]){animation:lab-photo .55s ease-out both}
+@keyframes lab-photo{from{clip-path:inset(0 6% 0 0);transform:perspective(1000px) rotateY(-3deg) translateZ(-16px)}to{clip-path:inset(0);transform:none}}
+body:not(.still) dialog[open] #viewerBody{animation:lab-photo .3s ease-out}
+body:not(.still) .hero h1{animation:lab-type .8s ease-out both}
+@keyframes lab-type{from{transform:perspective(900px) translateZ(-30px) rotateX(5deg);opacity:.55}to{transform:none;opacity:1}}
+}
+.dev-viz .container-shell{perspective:1000px;background:linear-gradient(124deg,#132e3dcc,#0b1725);box-shadow:inset 7px 5px 0 #29485577,0 10px 18px #01070c55}
+.dev-viz .editor{transform:rotateY(3deg)}.dev-viz .terminal{border-left:2px solid #6eaab7}
+.browser-stack{transform-style:preserve-3d}.browser-stack .asset-layer{inset:20% 4% auto auto;width:35%;transform:rotateY(-13deg) translateZ(18px);z-index:3}
+.asset-layer img{display:block;max-height:78px;width:100%;object-fit:contain}.browser-stack.assembled .asset-layer{visibility:hidden}
+.optics i{border-radius:50%;border-color:#68a99f}.quiet-gallery main{background:radial-gradient(ellipse at 90% 8%,#20313988,transparent 38%)}
+.quiet-gallery figure{box-shadow:10px 12px 0 #182c35}.quiet-gallery blockquote{border-left:3px solid #95bdb0;padding-left:1.4rem}
+:is(a,button):focus-visible{outline:2px solid #9ddcda;outline-offset:3px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.lab-ui button:hover,.cta:hover{transform:translateY(-1px);box-shadow:0 3px 10px #82ccda20}}

@@ -25,11 +25,23 @@
       render(elapsed);
       sync();
     }
-    pause.onclick=()=>{playing=!playing;sync();};
-    find(root,'[data-replay]').onclick=replay;
+        let useScroll = root.dataset.exhibit === 'website';
+    const scrollProgress = () => {
+      if (!useScroll || !visible || reduced.matches || document.body.classList.contains('still')) return;
+      const box = root.getBoundingClientRect();
+      elapsed = duration() * Math.max(0,Math.min(1,(innerHeight*.8-box.top)/(box.height*.75+innerHeight*.3)));
+      playing = false;render(elapsed);sync();
+    };
+    if(useScroll){
+      addEventListener('scroll',scrollProgress,{passive:true});
+      const button=document.createElement('button');button.textContent='Follow scroll';
+      button.onclick=()=>{useScroll=true;scrollProgress();};pause.parentElement.append(button);
+    }
+    pause.onclick=()=>{useScroll=false;playing=!playing;sync();};
+    find(root,'[data-replay]').onclick=()=>{useScroll=false;replay();};
     new IntersectionObserver(([entry])=>{
       visible=entry.isIntersecting;
-      if(visible&&!started){started=true;replay();}else sync();
+      if(visible&&!started){started=true;replay();}else sync();if(visible)scrollProgress();
     },{threshold:.05}).observe(root);
     document.addEventListener('visibilitychange',sync);
     new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -88,7 +100,10 @@
     const search=ms<searchTime;
     const travel=Math.max(0,Math.min(run.path.length-1,(ms-searchTime-revealTime)/moveTime));
     const index=Math.floor(travel), next=Math.min(index+1,run.path.length-1);
-    const a=point(run.path[index]), b=point(run.path[next]);
+        const a=point(run.path[index]), b=point(run.path[next]);
+    network.labState={walls,towers,source,goal,signal,standard,aware,run,search,step,travel,index,next,
+      position:run.path[index].map((v,i)=>v+(run.path[next][i]-v)*(travel-index))};
+    network.dispatchEvent(new Event('lab-update'));
     robot.setAttribute('transform','translate('+(a[0]+(b[0]-a[0])*(travel-index))+' '+(a[1]+(b[1]-a[1])*(travel-index))+')');
     selected.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,(ms-searchTime)/revealTime)));
     network.classList.toggle('show-routes',!search);
@@ -134,7 +149,7 @@
     let previous=-1;
     function render(ms){
       const step=Math.min(steps.length-1,Math.floor(ms/interval));
-      if(step===previous)return;
+      root.labProgress=Math.min(1,ms/(steps.length*interval));root.dispatchEvent(new Event('lab-update'));if(step===previous)return;
       previous=step;
       elements.forEach(node=>{
         const stage=Number(node.dataset.stage);
