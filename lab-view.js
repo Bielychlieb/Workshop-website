@@ -12,7 +12,7 @@ window.LabView = class {
     this.ctx.clearRect(0,0,this.width,this.height);
     this.cam = camera;
     this.scale = Math.min(this.width/14,this.height/8.6) * camera.zoom;
-    this.shapes = [];
+    this.layer = 0;this.shapes = [];
     this.labels = [];
   }
   project([x,y,z]) {
@@ -25,7 +25,7 @@ window.LabView = class {
   }
   shape(points,fill,stroke,width=1) {
     const p=points.map(v=>this.project(v));
-    this.shapes.push({z:p.reduce((a,v)=>a+v[2],0)/p.length,draw:c=>{
+    this.shapes.push({z:this.layer+p.reduce((a,v)=>a+v[2],0)/p.length,draw:c=>{
       c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
       if(fill){c.closePath();c.fillStyle=fill;c.fill();}
       if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
@@ -38,6 +38,17 @@ window.LabView = class {
     const faces=[[0,1,3,2],[0,4,5,1],[0,2,6,4],[1,5,7,3],[2,3,7,6],[4,6,7,5]];
     faces.forEach((f,i)=>this.shape(f.map(n=>points[n]),colors[i===5?0:i===2||i===3?2:1],edge,.7));
   }
+  platform(pos,size,colors){
+    this.layer=-40;this.box(pos,size,colors);this.layer=0;
+  }
+  ellipsoid(center,radii,colors){
+    const point=(a,b)=>[center[0]+radii[0]*Math.cos(a)*Math.cos(b),
+      center[1]+radii[1]*Math.sin(b),center[2]+radii[2]*Math.sin(a)*Math.cos(b)];
+    for(let j=0;j<5;j++)for(let i=0;i<12;i++){
+      const a=i*Math.PI/6,b=-Math.PI/2+j*Math.PI/5;
+      this.shape([point(a,b),point(a+Math.PI/6,b),point(a+Math.PI/6,b+Math.PI/5),point(a,b+Math.PI/5)],colors[Math.min(colors.length-1,j)]);
+    }
+  }
   rod(a,b,r,fill,edge){
     // Build an orthonormal cross section perpendicular to the shaft.
     const v=b.map((n,i)=>n-a[i]),len=Math.hypot(...v);if(len<.001)return;
@@ -48,12 +59,12 @@ window.LabView = class {
     for(let i=0;i<8;i++){const p=rim(i*Math.PI/4),q=rim((i+1)*Math.PI/4);
       this.shape([add(a,p),add(a,q),add(b,q),add(b,p)],fill[i%fill.length],edge,.5);}
   }
-  dot(pos,r,color){const [x,y,z,k]=this.project(pos);this.shapes.push({z,draw:c=>{
+  dot(pos,r,color){const [x,y,z,k]=this.project(pos);this.shapes.push({z:z+this.layer,draw:c=>{
     c.fillStyle=color;c.beginPath();c.arc(x,y,Math.max(1,r*k),0,2*Math.PI);c.fill();
   }});}
   ring(x,y,z,r,color){const points=Array.from({length:41},(_,i)=>[x+r*Math.cos(i*Math.PI/20),y,z+r*Math.sin(i*Math.PI/20)]);this.shape(points,null,color,1);}
   label(pos,text,color='#d4e6f3'){this.labels.push([pos,text,color]);}
-  floor(w=6,d=4){for(let x=-w;x<=w;x++)this.line([x,-.06,-d],[x,-.06,d],'#193043');for(let z=-d;z<=d;z++)this.line([-w,-.06,z],[w,-.06,z],'#193043');}
+  floor(w=6,d=4){this.layer=-60;for(let x=-w;x<=w;x++)this.line([x,-.06,-d],[x,-.06,d],'#193043');for(let z=-d;z<=d;z++)this.line([-w,-.06,z],[w,-.06,z],'#193043');this.layer=0;}
   flush(){
     const c=this.ctx;
     this.shapes.sort((a,b)=>a.z-b.z).forEach(s=>s.draw(c));

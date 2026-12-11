@@ -10,7 +10,7 @@ function camera(t,view,orbit,focus=[0,1.3,0]){
   return {yaw:view==='Overhead'?0:-.56+drift+orbit,pitch:view==='Overhead'?Math.PI*.499:.43+.12*ease(t/.3),target:focus,zoom:view==='Follow'?1.65:1.03+.07*Math.sin(Math.PI*t)};
 }
 function jet(v,t){
-  v.floor();v.box([0,.10,0],[9,.2,5.4],graphite);
+  v.floor();v.platform([0,.10,0],[9,.2,5.4],graphite);
   const approach=ease((t-.31)/.38),grip=ease((t-.69)/.11),lift=ease((t-.81)/.17);
   const target=[2.05,.52+lift*1.7,.45], base=[-2.3,.68,-.35];
   v.box([-2.3,.35,-.35],[1.55,.42,1.55],steel);
@@ -22,7 +22,7 @@ function jet(v,t){
   v.rod(base,elbow,.27,ceramic,'#819ca8');v.rod(elbow,wrist,.23,steel,'#7e9fb2');
   for(const joint of [base,elbow,wrist]){v.dot(joint,.31,'#243f51');v.dot([joint[0],joint[1],joint[2]+.12],.16,cyan);}
   v.box(wrist,[.8,.26,.45],steel);for(const side of [-1,1])v.box([wrist[0]+side*(.47-.18*grip),wrist[1]-.33,wrist[2]],[.11,.62,.30],ceramic);
-  v.box(target,[.55,.36,.85],['#abb9c7','#526172','#718598']);
+  v.ellipsoid(target,[.31,.23,.50],['#445564','#5b7181','#788e9c','#9eafbb','#c2cdd6']);v.box([target[0],target[1]+.23,target[2]-.11],[.07,.05,.16],graphite);
   v.box([3.1,.49,-1.22],[.7,.58,.7],['#be8e73','#6b4944','#8e5e50']);v.box([.75,.47,1.65],[.6,.52,.6],['#8a9cc5','#4c617e','#667aa0']);
   const eye=[-3,3.5,1.8];v.rod([-3,.2,1.8],eye,.07,steel);v.box(eye,[.55,.36,.5],graphite);
   if(t<.48){for(const x of [1.3,2.8])for(const z of [-.3,1.1])v.line(eye,[x,.35,z],'#4b817e');}
@@ -41,11 +41,11 @@ function network(v,t,root){
   for(let y=0;y<8;y++)for(let x=0;x<13;x++){
     const p=[x,y],key=p.join(),k=s.signal(p)/100;
     const top=frontier.has(key)?'#468d9a':visited.has(key)?'#685785':heat?'rgb('+Math.round(69-42*k)+','+Math.round(56+65*k)+','+Math.round(49+83*k)+')':'#243b4c';
-    const [a,,b]=pos(p);v.shape([[a-.415,0,b-.415],[a+.415,0,b-.415],[a+.415,0,b+.415],[a-.415,0,b+.415]],top);
+    const [a,,b]=pos(p);v.layer=-35;v.shape([[a-.415,0,b-.415],[a+.415,0,b-.415],[a+.415,0,b+.415],[a-.415,0,b+.415]],top);v.layer=0;
     if(s.walls.has(key))v.box(pos(p,.3),[.79,.6,.79],['#b89a74','#65533f','#827057'],'#947b5b');
   }
   for(const p of s.towers){const [x,,z]=pos(p);v.rod([x,0,z],[x,1.2,z],.09,steel);v.dot([x,1.24,z],.15,cyan);
-    if(heat){v.ring(x,.08,z,1.3,'#6fc2c5');v.ring(x,.4,z,.92,'#6498a5');v.ring(x,1,z,.44,'#83acaf');}}
+    if(heat){v.ring(x,.08,z,1.3,'#6fc2c5');v.ring(x,.4,z,.72+.32*(s.travel%1),'#6498a5');v.ring(x,1,z,.44,'#83acaf');}}
   if(!s.search)for(const [route,color] of [[s.standard,amber],[s.aware,cyan]]){
     for(let i=1;i<route.path.length;i++)v.line(pos(route.path[i-1],.11),pos(route.path[i],.11),color,route===s.run?3.8:1.6);}
   const [x,,z]=pos(s.position);v.box([x,.31,z],[.57,.46,.65],ceramic);v.dot([x,.56,z],.1,green);
@@ -73,7 +73,7 @@ function transformer(v,t){
 function thymio(v){
   const s=window.labTrace;if(!s)return;const unit=.69;
   const pt=(x,y,h)=>[(x-7.4)*unit,h,(y-2)*unit];
-  v.floor();v.box([0,.02,0],[12,.12,4.8],['#b7c9c8','#475858','#647977']);
+  v.floor();v.platform([0,.02,0],[12,.12,4.8],['#b7c9c8','#475858','#647977']);
   const trail=Array.from(s.path.matchAll(/[ML]([-\d.]+) ([-\d.]+)/g),m=>pt(+m[1],+m[2],.1));
   for(let i=1;i<trail.length;i++)v.line(trail[i-1],trail[i],s.i>=28?'#006766':'#1c4b65',2.8);
   const [x,,z]=pt(s.x,s.y,0),local=(f,l,h)=>[x+f*Math.cos(s.a)-l*Math.sin(s.a),h,z+f*Math.sin(s.a)+l*Math.cos(s.a)];
@@ -108,7 +108,7 @@ function balance(v,t){
   v.label([-2.1,1.23,0],'Motor control',cyan);v.label([1.8,.29,1],'Foot contact');
 }
 function workstation(v,t){
-  v.floor();v.box([0,.14,0],[7.6,.22,4.3],graphite);
+  v.floor();v.platform([0,.14,0],[7.6,.22,4.3],graphite);
   for(const x of [-3.8,3.8])for(const z of [-2.15,2.15])v.line([x,.22,z],[x,2.8,z],'#5b97a6');
   v.shape([[-3.8,2.8,-2.15],[3.8,2.8,-2.15],[3.8,2.8,2.15],[-3.8,2.8,2.15]],'rgba(66,152,162,.07)','#54828e');
   const spots=[[-3.1,1.2,1],[-2.4,1.3,-.9],[-.85,1.55,-.8],[.05,1.8,1.3],[1.2,.75,-.5],[2.65,.6,.65]];
